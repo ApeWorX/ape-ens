@@ -52,6 +52,22 @@ def registry_address_option(**kwargs):
     return click.option("--registry-address", **kwargs)
 
 
+def address_argument(**kwargs):
+    if "callback" not in kwargs:
+
+        def validate_address(_ctx, _param, value):
+            from ape import convert
+
+            try:
+                return convert(value, AddressType)
+            except ConversionError as err:
+                raise click.BadParameter(f"'{value}' is not a valid address.") from err
+
+        kwargs["callback"] = validate_address
+
+    return click.argument("address", **kwargs)
+
+
 def coin_type_option(**kwargs):
     if "help" not in kwargs:
         kwargs["help"] = "ENSIP-9/11 coin type for multichain resolution. Defaults to ETH (60)."
@@ -108,7 +124,7 @@ def resolve(cli_ctx, name, registry_address, coin_type, ens_ecosystem, ens_netwo
 
 @cli.command(name="name")
 @ape_cli_context(obj_type=ENSContext)
-@click.argument("address")
+@address_argument()
 @network_option(default=None)
 @registry_address_option()
 def name_cmd(cli_ctx, address, registry_address):
