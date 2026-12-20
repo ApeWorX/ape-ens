@@ -202,3 +202,18 @@ def test_create_web3_ens_uses_configured_registry_address(project, accounts, moc
 
     assert actual is mock_backend
     assert from_web3.call_args.args[1] == fake_registry
+
+
+@pytest.mark.parametrize("coin_type", [0, 2, 501])
+def test_resolve_non_evm_coin_type_does_not_fallback_to_default_evm(
+    ens, mock_web3_ens, address, coin_type
+):
+    def get_address(name, coin_type=None):
+        if coin_type == DEFAULT_EVM_COIN_TYPE:
+            return address
+        return None
+
+    mock_web3_ens.address.side_effect = get_address
+    actual = ens.resolve("vitalik.eth", coin_type=coin_type, use_cache=False)
+    assert actual is None
+    mock_web3_ens.address.assert_called_once_with("vitalik.eth", coin_type=coin_type)

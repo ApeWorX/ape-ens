@@ -263,8 +263,9 @@ class ENS(ManagerAccessMixin):
                 if coin_type is not None
                 else ens.address(name)
             )
-            # ENSIP-19: chain-specific miss → default EVM, never ETH (60).
-            if address is None and coin_type is not None and coin_type != DEFAULT_EVM_COIN_TYPE:
+            # ENSIP-19: EVM chain-specific miss (ENSIP-11 coin_type > 0x80000000) → default EVM,
+            # never ETH (60) or non-EVM SLIP-44 coin types.
+            if address is None and coin_type is not None and coin_type > DEFAULT_EVM_COIN_TYPE:
                 address = ens.address(name, coin_type=DEFAULT_EVM_COIN_TYPE)
         except (Web3RPCError, BadFunctionCallOutput) as err:
             raise MissingRegistryError(str(err))
