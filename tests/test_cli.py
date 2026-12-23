@@ -30,6 +30,15 @@ def test_name(runner):
     assert "vitalik.eth" in result.output, result.output
 
 
+def test_name_not_an_address(runner, mock_web3_ens):
+    result = runner.invoke(cli, ["name", "resolve"])
+    assert result.exit_code != 0
+    assert "'resolve' is not a valid address." in result.output, result.output
+    assert "Traceback" not in result.output
+    assert not isinstance(result.exception, ValueError)
+    mock_web3_ens.name.assert_not_called()
+
+
 def test_owner(runner):
     result = runner.invoke(cli, ["owner", "vitalik.eth"])
     assert "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" in result.output, result.output
